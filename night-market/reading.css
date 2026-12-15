@@ -1,0 +1,13 @@
+#more{margin-top:12px}#more small{font:13px system-ui;color:#76614d;letter-spacing:0}#more label{display:block;font-size:14px}#more select{width:100%;margin:4px 0 12px}
+article .banner{background:radial-gradient(circle at 90% 0,#435276,#172b47 70%);padding:24px;border-radius:14px;color:#fff7e2;margin-bottom:18px}
+.banner p{margin-bottom:0;font-size:16px;line-height:1.85}.banner .tag{color:#ffdc9d;font-size:14px;letter-spacing:1px;margin-bottom:12px}
+article .pillar{min-width:0;font-size:14px;padding:8px 0}article .pillar strong{display:block;font-size:24px;line-height:1.45}article .pillar em{font-size:12px;font-style:normal;display:block}article .pillar strong small{font-size:14px;color:inherit;letter-spacing:0}
+article .pillars{margin:12px 0;align-items:stretch}article .pillar.self{border-color:#b69055;background:#ffedc9}
+article .insight{border-left:3px solid #be965c;padding:9px 13px;background:#f3e5cc;margin:14px 0}
+article .bars{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin:12px 0;font-size:14px}
+.bars span{background:#e5dccb;border-radius:6px;height:10px;overflow:hidden}.bars span b{display:block;height:100%}
+article .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}.chips span{font-size:13px;border-radius:6px;background:#e9dfcd;padding:5px 9px}
+article .chips .current{background:#213955;color:#ffe4a8}
+article .sub{font-size:14px}article .book p{line-height:1.8}article .book summary{font-size:16px}article .note{font-size:14px;margin:8px 0;color:#634b33}
+article #month{padding:15px;background:#fffaf1;border-radius:9px;border:1px solid #e6d7bc}article #months button{font-size:15px}
+@media(max-width:480px){article .banner{padding:18px}article .pillars{gap:4px}article .pillar strong{font-size:21px}article .pillar{font-size:13px}article .banner h2{font-size:22px}}
