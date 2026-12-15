@@ -5,11 +5,11 @@ form,article,dialog{background:linear-gradient(120deg,#fffaf0,#f6eddc);color:#30
 @media(max-width:760px){header{height:62px}header b{font-size:18px}main{display:block;padding:0 0 32px;width:min(92%,480px)}section{width:100%;margin:20px auto 0;height:268px}h1{font-size:42px;margin:2px 0}section p{font-size:14px;margin:4px 0}form,article,dialog{width:100%;padding:24px 20px}dialog,article{width:93%}h2{font-size:23px}.line{margin:16px 0 7px}.go{margin-top:20px}.row{gap:6px}select{padding:0 5px;font-size:16px}.han{font-size:20px}canvas{position:absolute;height:600px}#months{grid-template-columns:repeat(4,1fr)}}
 .book{border:1px solid #dfcba7;background:#fffaf2;padding:0 14px;border-radius:9px;margin:9px 0}.book b{color:#aa4934;font-size:20px}.book summary{list-style:none}.book summary:after{content:"＋";float:right}.book[open] summary:after{content:"－"}.book[open] p{animation:open .35s ease-out}</style>
 <link rel=stylesheet href=market.css>
-<div id=market>
-<div class=top><span>丁 未 年　·　2027</span><strong>운명의 야시장</strong><button id=directory>가게 목록</button></div>
+<audio id=bgm src="oriental.m4a" loop preload="none"></audio><div id=market>
+<div class=top><span>丁 未 年　·　2027</span><strong>운명의 야시장</strong><div class=tools><button type="button" class="music" aria-label="배경음악 켜기" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="wave" d="M15.5 8.5q3 3.5 0 7M18.5 5.5q6 6.5 0 13"/><path class="mute" d="m16 10 5 5m0-5-5 5"/></svg></button><button id=directory>가게 목록</button></div></div>
 <div id=street><div id=map><img src=market.webp alt="눈 내리는 야시장과 일곱 채의 점집" draggable=false><div id=snow></div></div></div>
 <div class=bottom><div><b id=hint>가게 간판을 눌러 입장하세요</b><div id=stamps></div></div><button id=scrollBtn>운세 두루마리</button></div></div>
-<div id=house hidden><canvas aria-hidden=true></canvas><header><button id=back>야시장으로</button><b>월하당</b><button onclick="document.querySelector('#house dialog').showModal()">풀이 기준　ⓘ</button></header>
+<div id=house hidden><canvas aria-hidden=true></canvas><header><button id=back>야시장으로</button><b>월하당</b><div class=tools><button type="button" class="music" aria-label="배경음악 켜기" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="wave" d="M15.5 8.5q3 3.5 0 7M18.5 5.5q6 6.5 0 13"/><path class="mute" d="m16 10 5 5m0-5-5 5"/></svg></button><button onclick="document.querySelector('#house dialog').showModal()">풀이 기준</button></div></header>
 <main><section><small>─　丁 未 年　─</small><h1>2027 신년운세</h1><p>달빛 아래, 나의 한 해를 펼쳐 보세요.</p></section>
 <form><h2>나의 사주 보기</h2><p class=sub>태어난 날과 시간으로 새해의 흐름을 읽어드립니다.</p>
 <div class=line>달력 선택<label hidden id=leapBox><input type=checkbox id=leap>윤달</label></div>
@@ -19,4 +19,4 @@ form,article,dialog{background:linear-gradient(120deg,#fffaf0,#f6eddc);color:#30
 <div id=error role=alert></div><button class=go>✧　신년운세 펼치기　✧</button><footer>입력 정보는 기기 안에서만 계산하며 저장하지 않습니다.</footer></form></main>
 <article hidden></article>
 <dialog><h2>풀이 기준</h2><p>한국 출생 기준으로 1900년부터 입력할 수 있습니다. 음력은 한국 달력에 따라 양력으로 환산합니다.</p><p>연주는 입춘, 월주는 열두 절입 시각에 바뀝니다. 일주는 자정에 바뀌며 자시는 23시부터 01시 전까지입니다. 한국 표준시(UTC+9)를 일괄 적용해 과거 표준시 변경, 서머타임, 지역별 태양시 보정은 반영하지 않습니다.</p><p>시간을 모르면 정오로 연주와 월주를 판정하고 시주는 제외합니다. 절입 당일은 태어난 시각에 따라 결과가 달라질 수 있습니다.</p><p>일간과 세운·월운의 십성 관계를 바탕으로 만든 간이 풀이입니다. 대운과 용신은 다루지 않습니다. 전통문화 체험으로 즐겨 주세요.</p><a href="licenses.txt" target=_blank>오픈소스 이용 정보</a><button class=go onclick="this.parentNode.close()">닫기</button></dialog>
-</div><dialog id=stall aria-labelledby=shopTitle></dialog><script src=sky.js></script><script src=lunar.js></script><script type=module src=app.js></script></html>
+</div><dialog id=stall aria-labelledby=shopTitle></dialog><script type=module src=music.js></script><script src=sky.js></script><script src=lunar.js></script><script type=module src=app.js></script></html>

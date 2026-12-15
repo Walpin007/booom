@@ -36,3 +36,8 @@
 @media(max-width:779px),(max-aspect-ratio:1/1){#market{grid-template-rows:68px minmax(0,1fr) calc(84px + env(safe-area-inset-bottom))}.top span{display:none}.top strong{position:static;transform:none;font-size:22px;letter-spacing:2px}.top button,#scrollBtn{font-size:14px;padding:9px}.top{flex-direction:row-reverse}.top strong{order:1}#map{max-height:none;width:max(780px,100vw,calc((100dvh - 155px)*1.4))}#hint{font-size:14px}#stamps{gap:5px}.shop{padding:6px 12px}.bottom{gap:6px}#scrollBtn{white-space:nowrap}}
 @media(max-height:550px){#market{grid-template-rows:48px 1fr 55px}#map{width:max(680px,100vw);max-height:none}.shop{padding:2px 9px}.shop b{font-size:15px}.shop span{font-size:12px}.top strong{font-size:20px}#hint{display:none}.bottom{padding-bottom:0}}
 @media(prefers-reduced-motion:reduce){#snow,.pick{animation:none}#snow{display:none}}
+.tools{display:flex;align-items:center;gap:8px}
+.tools .music{display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid #a58253;border-radius:7px;color:#f8d79c}
+.music[aria-pressed=true] .mute,.music[aria-pressed=false] .wave{display:none}
+.music[aria-pressed=true]{background:#f7d38c20}
+@media(max-width:420px){.tools{gap:4px}header{width:95%}header button{padding:5px}.top strong{font-size:19px;letter-spacing:1px}.top{padding:0 10px}.top #directory{padding:8px}}
