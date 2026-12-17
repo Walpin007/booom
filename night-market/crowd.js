@@ -1,3 +1,4 @@
+import {sprite} from './npc.js?v=4'
 // Local coordinates follow the 900 by 600 reference artwork.
 const host=document.getElementById('crowd'), market=document.getElementById('market')
 const screen=document.createElement('canvas')
@@ -27,10 +28,7 @@ let time=0,lastFrame=0
 const people=[],words=[]
 function add(id,style,color,x,y,face,walking=false,gesture='',text='',scale=1,shop=false){
  const small=style==='child',size=scale*(small?1.02:1.32)
- const step=walking?[0,1,0,-1][Math.floor(time*(small?10:7)+id)%4]:0
- const bow=gesture==='bow'
- const hand=gesture==='wave'?2:gesture==='talk'?1:0
- const frame=sprite(style,color,step,hand===2&&Math.floor(time*4)%2?1:hand,bow,(time+id*.71)%3.8<.13)
+ const frame=sprite(id,style,color,walking,gesture,time)
  // Routes are separated by the shop row. Keep feet outside every solid base.
  if(!shop){
  const upper=y<380
@@ -40,7 +38,7 @@ function add(id,style,color,x,y,face,walking=false,gesture='',text='',scale=1,sh
  }
  }
  people.push({frame,x,y,face,size,shop})
- if(text)words.push({x,y:y-size*39,text,shop})
+ if(text)words.push({x,y:y-size*44,text,shop})
 }
 function scene(group){
  const {s,i,center,upper,direction:dir,period,offset,left,right}=group
@@ -107,18 +105,13 @@ async function atlas(url){
  await image.decode()
  return image
 }
-const [houses,props,actors]=await Promise.all(['houses.webp','props.webp','actors.webp'].map(atlas))
+const [houses,props]=await Promise.all(['houses.webp','props.webp'].map(atlas))
 const houseTiles=[[0,72,189,218],[190,50,374,218],[375,75,563,218],[564,72,750,218],[0,293,189,448],[190,299,374,448],[375,278,563,448],[564,300,750,448]]
 const propTiles=[[12,29,202,179],[224,30,416,179],[438,24,626,179],[4,216,208,380],[218,216,421,380],[431,221,637,380],[2,397,211,624],[254,397,372,623],[421,396,638,624]]
 function tile(image,index,x,y,w,h){
  const [l,t,r,b]=(image===houses?houseTiles:propTiles)[index]
  const unit=image.width/(image===houses?750:640)
  ctx.drawImage(image,Math.round(l*unit),Math.round(t*unit),Math.floor((r-l)*unit),Math.floor((b-t)*unit),x-w/2,y-h,w,h)
-}
-function sprite(style,color,step,hand,bow,blink){
- const row=['bun','gat','fur','boy','lady','child','elder'].indexOf(style)*8+color
- const pose=bow?5:hand===2?4:hand===1?3:step===1?1:step===-1?2:0
- return [(pose+(blink?6:0))*40,row*42]
 }
 function shade(x,y,w,h,col){
  ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill()
@@ -190,7 +183,7 @@ function actor({frame,x,y,face,size}){
  ctx.save();ctx.translate(Math.round(x*2)/2,Math.round(y*2)/2)
  shade(0,1,11*size,3*size,'#20143e65')
  ctx.scale(face*size,size)
- ctx.drawImage(actors,frame[0],frame[1],40,42,-19,-40,40,42)
+ ctx.drawImage(frame,-26,-47,52,50)
  ctx.restore()
 }
 function draw(){
