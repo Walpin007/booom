@@ -6,15 +6,31 @@
 <meta name="theme-color" content="#101737">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-title" content="메인 캐릭터">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<meta name="description" content="평범한 하루를 바꾸는 작은 퀘스트와 나만의 기록장">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="리빙 라이크 메인 캐릭터">
+<meta property="og:description" content="일상에 작은 퀘스트가 도착했어요.">
+<meta property="og:url" content="https://walpin007.github.io/booom/main-character/">
+<meta property="og:image" content="https://walpin007.github.io/booom/main-character/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="노을 진 강변과 별 아이콘이 있는 상태창">
+<meta name="twitter:card" content="summary_large_image">
 <title>리빙 라이크 메인 캐릭터</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=020">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <header>
  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffda94" d="M13 1h4v6h3v4h4v3h6v4h-6v3h-4v4h-3v6h-4v-6h-3v-4H6v-3H0v-4h6v-3h4V7h3z"/><path fill="#fff6ca" d="M13 10h4v4h4v4h-4v4h-4v-4H9v-4h4zM26 1h2v2h2v2h-2v2h-2V5h-2V3h2z"/></svg>
  <div>리빙 라이크 메인 캐릭터<small>LIVING LIKE MAIN CHARACTER</small></div></div>
- <nav><button data-act="book" aria-label="기록장" title="기록장"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg></button>
+ <nav><button data-act="alerts" id="bell" aria-label="알림 설정" title="알림 설정"><svg viewBox="0 0 24 24"><path d="M5 11V9a7 7 0 0 1 14 0v2c0 3 2 4 2 6H3c0-2 2-3 2-6ZM10 20q2 3 4 0"/></svg><span id="bell-count" hidden>1</span></button><button data-act="book" aria-label="기록장" title="기록장"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg></button>
  <button data-act="settings" aria-label="설정" title="설정"><svg viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/></svg></button></nav>
 </header>
 <main>
@@ -32,6 +48,7 @@
 <input type="file" id="file" accept=".json,application/json" hidden>
 <script src="sky.js"></script>
 <script src="game.js"></script>
-<script src="app.js"></script>
+<script src="alerts.js?v=020"></script>
+<script src="app.js?v=020"></script>
 </body></html>
 

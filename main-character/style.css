@@ -78,3 +78,31 @@ article small{color:var(--gold)}
 @media(max-width:379px){.logo{font-size:.9rem;gap:6px}.logo small{font-size:.55rem}.quick button{padding:0 8px;font-size:.82rem}#event{padding:17px}.actions button{padding:0 9px}.tag{margin-top:12px}h1{font-size:1.22rem}nav{gap:4px}}
 @media(max-height:650px){body{overflow:auto}main{flex:none;overflow:visible;margin-top:auto;padding-top:10px}#thread{max-height:140px}#event{padding:14px 17px}.tag{margin:10px 0}.quick{padding:9px 0}.actions{margin-top:10px}header{padding-top:8px}}
 @media(prefers-reduced-motion:no-preference){.tag,.scene,.bubble:last-child{animation:appear .32s ease-out}@keyframes appear{from{opacity:.3;transform:translateY(4px)}}}
+#bell{position:relative}
+#bell-count{position:absolute;top:-4px;right:-3px;background:#ff9a91;border:2px solid #171e37;min-width:20px;line-height:16px;border-radius:12px;font-size:.76rem;font-weight:800;color:#2c1821}
+#alertPreview{background:linear-gradient(115deg,#353958,#252b47);border:1px solid #ffffff21;border-radius:18px;padding:15px;display:flex;gap:12px;align-items:center;word-break:keep-all}
+#alertPreview img{width:46px;height:46px;border-radius:11px;align-self:flex-start}
+#alertPreview div{flex:1}
+#alertPreview small{display:block;color:#d1d7ee;font-size:.8rem;margin-bottom:5px}
+#alertPreview p{line-height:1.45;margin-top:4px;font-size:.91rem}
+#alertPreview b{font-size:.98rem}
+#permissionText{color:var(--gold);font-size:.9rem;line-height:1.65;margin-top:10px}
+#permissionText:empty{display:none}
+.noticeLink{display:flex;justify-content:space-between;width:100%;margin:14px 0;padding:14px;text-align:left}
+.noticeLink span{font-weight:400;font-size:.87rem;color:var(--gold)}
+.switch{min-width:4.6rem;min-height:38px;font-size:.86rem;border-radius:20px}
+.switch[aria-checked=true]{background:var(--gold);color:#191d35}
+button:disabled{opacity:.55;cursor:default}
+@media(max-width:440px){
+ header{padding-inline:14px}
+ nav{gap:5px}
+ nav button{width:39px;min-height:39px}
+ .logo{font-size:.94rem;gap:7px}
+ .logo small{font-size:.54rem}
+ .logo svg{width:26px}
+}
+@media(max-width:355px){
+ .logo small,.logo svg{display:none}
+ nav{gap:3px}
+ .logo{font-size:.86rem}
+}

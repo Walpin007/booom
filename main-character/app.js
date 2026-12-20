@@ -57,11 +57,15 @@ function render(){
  }else{
   box.innerHTML=sys('대기 중',Date.now())+'<div class="tag">'+art(2)+'<h1>잠시 쉬어가는 장면</h1></div><p>다음 퀘스트는 '+nextDate()+'에 열립니다. 먼저 둘러봐도 좋아요.</p>'+actions(button('book','기록장'),button('quest','지금 탐색','primary'))
  }
+ notices.sync()
  paint();$('thread').scrollTop=$('thread').scrollHeight
  if(innerHeight<=650)requestAnimationFrame(()=>window.scrollTo(0,document.body.scrollHeight))
 }
 function nextDate(){return state.last===null?'오늘':date(Date.now()+86400000*(state.last+state.gap-day()))}
-function tick(){if(due(state)){finished=false;draw(state);save();render()}}
+function tick(){
+ if(locked)return
+ if(due(state)){finished=false;draw(state);save();render();notices.discovered()}
+}
 function show(title,html){
  $('title').textContent=title;$('inside').innerHTML=html
  if(!dialog.open)dialog.showModal()
@@ -95,9 +99,10 @@ function settings(){
  const select=(id,t,options,val)=>`<label class="row">${t}<select id="${id}">${Object.entries(options).map(([k,v])=>'<option value="'+k+'" '+(val==k?'selected':'')+'>'+v+'</option>').join('')}</select></label>`
  show('설정',select('interval','발견 주기',{1:'매일',2:'2~3일마다'},state.interval)+select('mode','보상 실험',labels,state.mode)+
  '<p class="caption">완료하거나 지나간 다음부터 선택한 주기로 새 퀘스트가 열립니다. 기다리지 않고 하단의 퀘스트를 눌러도 됩니다. 보상을 바꿔도 기존 기록은 유지됩니다.</p>'+
+ '<button data-act="alerts" class="noticeLink">알림과 배지<span>'+notices.text()+'</span></button>'+
  '<h3>나의 데이터</h3><p class="caption">기록은 현재 브라우저에만 저장됩니다. 사이트 데이터 삭제나 기기 변경 전에는 미리 백업해 주세요. 백업에 메모가 포함됩니다.</p>'+
  actions(button('export','백업 저장'),button('import','복원하기'))+
- '<h3>사용할 수 있는 말</h3><p class="caption">상태창 · 퀘스트 · 피곤해 · 기록장 · 설정 · 도움말<br>정해진 말에 반응하며 대화는 새로고침하면 사라집니다.</p><p class="caption">개인 개발판 v0.1.0 · 퀘스트 '+deck.length+'개</p>')
+ '<h3>사용할 수 있는 말</h3><p class="caption">상태창 · 퀘스트 · 피곤해 · 기록장 · 설정 · 알림<br>정해진 말에 반응하며 대화는 새로고침하면 사라집니다.</p><p class="caption">개인 개발판 v0.2.0 · 퀘스트 '+deck.length+'개</p>')
 }
 function skip(){settle(state,false);finished=false;speak('이번 퀘스트는 지나갔어요. 다음에 또 만나요.')}
 function act(a){
@@ -106,6 +111,7 @@ function act(a){
  if(a==='book')return book()
  if(a==='memo'){book();$('entries').querySelector('input').focus();return}
  if(a==='settings')return settings()
+ if(a.startsWith('alert'))return notices.action(a)
  if(a==='status')return status()
  if(a==='export'){
   const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));link.download='MainCharacter-'+Date.now()+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);return
@@ -158,7 +164,8 @@ $('file').onchange=async e=>{
 $('command').onsubmit=e=>{
  e.preventDefault();const t=$('msg').value.trim();if(!t)return
  $('msg').value='';$('msg').blur();speak(t,true)
- if(/상태창|내 상태/.test(t))act('status')
+ if(/알림|배지|뱃지/.test(t))act('alerts')
+ else if(/상태창|내 상태/.test(t))act('status')
  else if(/기록|앨범/.test(t))act('book')
  else if(/설정/.test(t))act('settings')
  else if(/피곤|쉬고|회복|지쳤/.test(t))act('rest')
@@ -167,8 +174,10 @@ $('command').onsubmit=e=>{
  else speak('제가 알아듣는 말은 ‘상태창’, ‘퀘스트’, ‘피곤해’, ‘기록장’, ‘설정’입니다.')
 }
 addEventListener('resize',paint)
-addEventListener('pageshow',tick)
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})
+addEventListener('pageshow',()=>{tick();notices.sync()})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();notices.sync()}})
 setInterval(tick,60000)
+const newlyDue=due(state)&&state.last!==null
 if(due(state)){draw(state);save()}
 render()
+if(newlyDue)notices.discovered()

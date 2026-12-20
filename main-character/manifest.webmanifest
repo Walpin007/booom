@@ -1,0 +1,17 @@
+{
+ "name":"리빙 라이크 메인 캐릭터",
+ "short_name":"메인 캐릭터",
+ "description":"평범한 하루를 바꾸는 작은 퀘스트와 나만의 기록장",
+ "lang":"ko-KR",
+ "id":"./",
+ "start_url":"./?v=020",
+ "scope":"./",
+ "display":"standalone",
+ "background_color":"#101737",
+ "theme_color":"#101737",
+ "icons":[
+  {"src":"./icon-192.png","type":"image/png","sizes":"192x192","purpose":"any"},
+  {"src":"./icon-512.png","type":"image/png","sizes":"512x512","purpose":"any"},
+  {"src":"./icon-512.png","type":"image/png","sizes":"512x512","purpose":"maskable"}
+ ]
+}
