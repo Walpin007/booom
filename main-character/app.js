@@ -36,7 +36,11 @@ function art(i){
 const cards=()=>['card','both'].includes(state.mode)
 const levels=()=>['stat','both'].includes(state.mode)
 const scene=(e,n)=>`<canvas class="scene" data-seed="${e.id*37+n*13}" aria-label="장면 ${n}의 도시 풍경"></canvas>`
-function paint(){panorama($('sky'));document.querySelectorAll('.scene').forEach(c=>{if(c.clientWidth)panorama(c,Number(c.dataset.seed),true)})}
+function paintCards(){
+ document.querySelectorAll('.scene').forEach(c=>{
+  if(c.clientWidth)paintSceneCard(c,Number(c.dataset.seed))
+ })
+}
 function sys(t,at){return `<div class="sys"><b>✦</b>SYSTEM<span>${t}</span><time>${clock(at)}</time></div>`}
 function render(){
  const c=state.current,n=state.log.length,e=state.log.at(-1)
@@ -58,7 +62,7 @@ function render(){
   box.innerHTML=sys('대기 중',Date.now())+'<div class="tag">'+art(2)+'<h1>잠시 쉬어가는 장면</h1></div><p>다음 퀘스트는 '+nextDate()+'에 열립니다. 먼저 둘러봐도 좋아요.</p>'+actions(button('book','기록장'),button('quest','지금 탐색','primary'))
  }
  notices.sync()
- paint();$('thread').scrollTop=$('thread').scrollHeight
+ paintCards();$('thread').scrollTop=$('thread').scrollHeight
  if(innerHeight<=650)requestAnimationFrame(()=>window.scrollTo(0,document.body.scrollHeight))
 }
 function nextDate(){return state.last===null?'오늘':date(Date.now()+86400000*(state.last+state.gap-day()))}
@@ -69,7 +73,7 @@ function tick(){
 function show(title,html){
  $('title').textContent=title;$('inside').innerHTML=html
  if(!dialog.open)dialog.showModal()
- dialog.scrollTop=0;paint()
+ dialog.scrollTop=0;paintCards()
 }
 function book(){
  const n=state.log.length
@@ -84,7 +88,7 @@ function book(){
   }
   end=from
   if(end){const b=document.createElement('button');b.textContent='이전 기록 더 보기';b.onclick=()=>{b.remove();more()};$('entries').append(b)}
-  paint()
+  paintCards()
  }
  more()
 }
@@ -99,10 +103,14 @@ function settings(){
  const select=(id,t,options,val)=>`<label class="row">${t}<select id="${id}">${Object.entries(options).map(([k,v])=>'<option value="'+k+'" '+(val==k?'selected':'')+'>'+v+'</option>').join('')}</select></label>`
  show('설정',select('interval','발견 주기',{1:'매일',2:'2~3일마다'},state.interval)+select('mode','보상 실험',labels,state.mode)+
  '<p class="caption">완료하거나 지나간 다음부터 선택한 주기로 새 퀘스트가 열립니다. 기다리지 않고 하단의 퀘스트를 눌러도 됩니다. 보상을 바꿔도 기존 기록은 유지됩니다.</p>'+
+ '<h3>도시 풍경</h3>'+
+ select('skyTime','배경 시간',{auto:'기기 시간',dawn:'새벽',morning:'아침',noon:'한낮',sunset:'노을',night:'밤'},citySky.preferences.time)+
+ select('skyMotion','배경 움직임',{system:'기기 설정 따르기',play:'켜기',stop:'멈추기'},citySky.preferences.motion)+
+ '<p class="caption">기기 시간을 선택하면 하늘과 도시의 빛이 하루에 맞춰 변합니다. 배경 시간은 퀘스트 일정에 영향을 주지 않습니다.</p>'+
  '<button data-act="alerts" class="noticeLink">알림과 배지<span>'+notices.text()+'</span></button>'+
  '<h3>나의 데이터</h3><p class="caption">기록은 현재 브라우저에만 저장됩니다. 사이트 데이터 삭제나 기기 변경 전에는 미리 백업해 주세요. 백업에 메모가 포함됩니다.</p>'+
  actions(button('export','백업 저장'),button('import','복원하기'))+
- '<h3>사용할 수 있는 말</h3><p class="caption">상태창 · 퀘스트 · 피곤해 · 기록장 · 설정 · 알림<br>정해진 말에 반응하며 대화는 새로고침하면 사라집니다.</p><p class="caption">개인 개발판 v0.2.0 · 퀘스트 '+deck.length+'개</p>')
+ '<h3>사용할 수 있는 말</h3><p class="caption">상태창 · 퀘스트 · 피곤해 · 기록장 · 설정 · 알림<br>정해진 말에 반응하며 대화는 새로고침하면 사라집니다.</p><p class="caption">개인 개발판 v0.3.0 · 퀘스트 '+deck.length+'개</p>')
 }
 function skip(){settle(state,false);finished=false;speak('이번 퀘스트는 지나갔어요. 다음에 또 만나요.')}
 function act(a){
@@ -147,6 +155,8 @@ $('inside').addEventListener('input',e=>{
 })
 $('inside').addEventListener('change',e=>{
  const {id,value}=e.target
+ if(id==='skyTime')return citySky.configure('time',value)
+ if(id==='skyMotion')return citySky.configure('motion',value)
  if(id==='mode')state.mode=value
  else if(id==='interval'){state.interval=Number(value);state.gap=value==='1'?1:2+Math.floor(Math.random()*2)}
  else return
@@ -173,7 +183,7 @@ $('command').onsubmit=e=>{
  else if(/완료|했어/.test(t)&&state.current?.accepted)speak('기록은 퀘스트 카드의 진행 버튼으로 남길 수 있어요.')
  else speak('제가 알아듣는 말은 ‘상태창’, ‘퀘스트’, ‘피곤해’, ‘기록장’, ‘설정’입니다.')
 }
-addEventListener('resize',paint)
+addEventListener('resize',paintCards)
 addEventListener('pageshow',()=>{tick();notices.sync()})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();notices.sync()}})
 setInterval(tick,60000)

@@ -106,7 +106,7 @@ const notices=(()=>{
   const iso=d=>d.toISOString().slice(0,19).replace(/[-:]/g,'')+'Z'
   const date=new Date((state.last+state.gap)*86400000)
   const when=new Date(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate(),9)
-  const link=new URL('./?v=020',location.href).href
+  const link=new URL('./?v=030',location.href).href
   const content=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LLMC//Main Character//KO','BEGIN:VEVENT',
    'UID:llmc-'+(state.last+state.gap)+'@walpin007.github.io','DTSTAMP:'+iso(new Date()),
    'DTSTART:'+iso(when),'DTEND:'+iso(new Date(+when+300000)),

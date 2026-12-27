@@ -1,9 +1,9 @@
 'use strict'
 const base=self.registration.scope
-const key='llmc-shell-v020'
+const key='llmc-shell-v030'
 const local=p=>new URL(p,base).href
 const files=['index.html','app.js','alerts.js','style.css','sky.js','game.js','icon-180.png','icon-192.png','icon-512.png','manifest.webmanifest']
-const launch=local('./?v=020')
+const launch=local('./?v=030')
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(key)
  await cache.addAll(files.map(f=>new Request(local(f),{cache:'reload'})))
