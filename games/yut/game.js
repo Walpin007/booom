@@ -322,8 +322,8 @@ $('#save').onclick=async()=>{
 
  c.textAlign='center';
  function ink(str,x,y,size,color='#302018'){c.fillStyle=color;c.font=size+'px Bok,serif';c.fillText(str,x,y,900)}
- ink('2027 새해 윷점',540,154,62,'#7d291c');
- c.lineWidth=4;c.strokeStyle='#28190e';ink('복 한 판',540,298,160);c.strokeText('복 한 판',540,298);
+ ink('2027 새해 윷점',546,205,52,'#7d291c');
+ c.lineWidth=4;c.strokeStyle='#28190e';ink('복 한 판',540,308,127);c.strokeText('복 한 판',540,308);
  historyList.forEach(({r,title},i)=>{
   const y=724+i*95;
   ink(decks[i][0],212,y,68);ink(names[r],452,y,70,'#a92f20');ink(title,755,y,56);
