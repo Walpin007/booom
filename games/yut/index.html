@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf0e2">
+<title>복 한 판 · 2027 새해 윷점</title>
+<link rel="icon" href="../../assets/icons/yut.webp">
+<link rel="preload" href="mat.webp" as="image">
+<style>
+@font-face{font-family:Bok;src:url(ink.woff) format("woff");font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#ede3d6;color:#291f18;display:grid;place-items:center;min-height:100svh;font:16px "Noto Serif CJK KR","AppleMyungjo","Batang",serif}
+main{position:relative;width:min(100vw,57svh,520px);height:min(100svh,216vw,1040px);container-type:size;background:#faf0e2;isolation:isolate;overflow:hidden;box-shadow:0 0 50px #53361420}
+section{position:absolute;inset:0;text-align:center}
+[hidden]{display:none!important}
+#home{background:url(gate.webp) center/100% 100%}
+#play,#end{background:url(mat.webp) center/100% 100%}
+a,button{color:inherit;cursor:pointer;touch-action:manipulation;text-decoration:none}
+button{font:inherit;border:none;background:none;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid #ab3823;outline-offset:2px}
+.yr,.count{font:6.4cqw Bok,serif;position:absolute;width:100%;top:8.2%;letter-spacing:.04em}
+.yr{color:#7b3124;top:9.4%;font-size:5.85cqw;text-shadow:0 0 5px white}
+.yr:before,.yr:after{content:"";display:inline-block;width:6cqw;border-top:1px solid;vertical-align:middle;margin:0 2cqw}
+#tag{position:absolute;top:77.2%;width:100%;font:6.6cqw Bok,serif}
+#primary{position:absolute;bottom:7.1%;left:12%;width:76%;height:10%;color:#fff9e8;font:9cqw/1 Bok,serif;white-space:nowrap;transition:transform .12s;isolation:isolate}
+#primary:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 64% 55%,#a82418,#bf3624 64%,#c54d3b 85%);filter:url(#ink);z-index:-1;clip-path:polygon(1% 41%,8% 24%,5% 25%,16% 16%,8% 16%,34% 8%,24% 8%,57% 5%,82% 6%,93% 11%,87% 12%,98% 21%,95% 24%,99% 37%,98% 58%,95% 67%,99% 66%,93% 79%,96% 81%,80% 88%,86% 89%,64% 91%,29% 95%,13% 93%,17% 90%,4% 88%,11% 85%,1% 77%,5% 72%,1% 59%,5% 38%)}
+#primary:active{transform:scale(.95)}
+#primary:disabled{cursor:default;opacity:.75}
+#exit{position:absolute;bottom:1.2%;left:32%;width:36%;height:5.3%;display:grid;place-items:center;font:bold 3.5cqw serif;color:#59493f}
+.back{position:absolute;left:0;top:0;width:12cqw;height:12cqw}
+h1,h2,p{margin:0;font-weight:400}
+h1,h2{position:absolute;top:11.4%;width:100%;font:14cqw/1.15 Bok,serif;-webkit-text-stroke:.16cqw currentColor;letter-spacing:.025em}
+.count{display:flex;align-items:center;justify-content:center;gap:1.7cqw;top:7.1%;height:4%;color:#8e261d;font-size:5.8cqw}
+.count i{width:2.4cqw;height:2.4cqw;box-shadow:inset 0 0 0 1px #8f614ecc;border-radius:50%}
+.count .done{background:#b82d1d}
+.count .now{background:#bf3624;outline:1px solid #bf3624;outline-offset:2px}
+.count b{font-weight:400;margin-left:1cqw}
+#tray{position:absolute;top:22.5%;left:0;width:100%;height:50%;touch-action:none}
+canvas{width:100%;height:100%;display:block}
+#info{position:absolute;left:5%;width:90%;top:73.1%;height:9.5%;display:grid;place-content:center;font:6.4cqw/1.15 Bok,serif}
+#info small{display:block;font:3.55cqw/1.6 serif;color:#694937}
+#reveal{position:absolute;top:57.2%;left:7%;width:86%;height:24.5%;background:linear-gradient(171deg,#fff9ef,#fdf2e3 75%,#f6e8d7);box-shadow:0 6px 18px #58311b25,0 0 0 1px #a5754e59;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:1% 5%;animation:arrive .35s ease-out}
+#reveal:before,#paper:before{content:"";position:absolute;inset:1.4cqw;border:1px solid #b3936d66;pointer-events:none}
+#reveal h3{font:7.4cqw/1.08 Bok,serif;margin:0 0 1.8cqw;color:#331b0f}
+#reveal p{font-size:3.85cqw;line-height:1.57;word-break:keep-all;text-wrap:pretty}
+.stamp{display:inline-grid;place-items:center;color:#ad2719;border:.4cqw solid;border-radius:15%;min-width:8.6cqw;min-height:8.6cqw;line-height:1;padding:0 .7cqw;transform:rotate(-6deg);font-family:Bok,serif;margin-right:1.6cqw}
+#paper{position:absolute;top:21.8%;left:4.5%;width:91%;height:59.7%;background:linear-gradient(117deg,#fffbf1,#fbefde);box-shadow:0 4px 16px #632e132b;display:flex;flex-direction:column;justify-content:space-evenly;padding:4% 6%;animation:arrive .4s ease-out}
+#rows{display:grid;flex:1;grid-template-rows:repeat(6,1fr)}
+.row{display:grid;grid-template-columns:26% 20% 54%;align-items:center;border-bottom:1px solid #ae856755;font:5.85cqw/1 Bok,serif;text-align:left}
+.row .stamp{justify-self:center;font-size:5cqw;min-height:6.9cqw;min-width:7cqw}
+.row span:last-child{font: bold 3.35cqw serif;text-align:right;white-space:nowrap}
+#blessing{padding:3cqw 0 1cqw;font:5.85cqw/1.05 Bok,serif;color:#932c1f;word-break:keep-all}
+#save{position:absolute;top:82.6%;left:6%;width:88%;height:9%;background:#a92f20;color:white;clip-path:polygon(2% 10%,95% 4%,100% 76%,96% 94%,0 97%);font:7.4cqw Bok,serif}
+#again{position:absolute;top:92%;left:20%;width:60%;height:7%;font:5.7cqw Bok,serif}
+#end h2{font-size:11.4cqw}
+#end .count{font-size:6cqw}
+dialog{width:min(88vw,390px);border:1px solid #946e55;padding:24px;background:#fff7ed;text-align:center;color:#31231a;font-weight:bold}
+dialog::backdrop{background:#22191385}
+dialog button{margin:18px 12px 0;font-size:17px}
+#quit{color:#a6281b}
+@keyframes arrive{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#preview{width:min(94vw,51svh);padding:8px 8px 14px}
+#preview img{width:100%;display:block;margin-bottom:8px}
+#preview a{display:inline-block;padding:10px 18px;background:#a52c1e;color:white;font-size:16px;margin:4px 0}
+#preview button{margin:4px 16px;padding:10px 7px}
+#preview small{display:block;font-weight:400;font-size:12px;line-height:1.5}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".04 .32" numOctaves="3" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<main>
+<section id="home" aria-label="복 한 판">
+<div class="yr">2027 새해 윷점</div>
+<div id="tag">여섯 번 던져 보는 새해 운세</div>
+<a id="exit" href="../../">‹ 탭파티로</a>
+</section>
+<section id="play" hidden>
+<button class="back" id="leave" aria-label="첫 화면으로"></button>
+<div class="count" id="progress"></div>
+<h1 id="category" aria-live="polite"></h1>
+<button id="tray" aria-label="돗자리에서 윷 던지기"><canvas width="960" height="960"></canvas></button>
+<div id="info"></div>
+<div id="reveal" role="status" hidden><h3></h3><p></p></div>
+</section>
+<section id="end" hidden>
+<a class="back" href="../../" aria-label="탭파티로"></a>
+<div class="count">2027 · 복 한 판</div><h2>올해의 종합 운세</h2>
+<div id="paper"><div id="rows"></div><p id="blessing"></p></div>
+<button id="save">운세 카드 저장</button>
+<button id="again">처음부터 다시 하기</button>
+</section>
+<button id="primary">시작하기</button>
+<dialog id="confirm"><p>이번 판을 끝내고 첫 화면으로 갈까요?</p><button id="stay">계속하기</button><button id="quit">나가기</button></dialog>
+<dialog id="preview" aria-label="운세 카드"><img alt="2027년 나의 여섯 가지 운세"><small>이미지를 길게 눌러 저장할 수도 있어요.</small>
+<a download="복한판-2027.png">이미지 저장</a><button id="close">닫기</button></dialog>
+</main>
+<script src="game.js"></script>
+</body></html>
