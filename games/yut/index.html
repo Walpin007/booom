@@ -6,6 +6,7 @@
 <title>복 한 판 · 2027 새해 윷점</title>
 <link rel="icon" href="../../assets/icons/yut.webp">
 <link rel="preload" href="courtyard.webp" as="image">
+<link rel="preload" href="maple.webp" as="image">
 <style>
 @font-face{font-family:Bok;src:url(ink.woff?v=2) format("woff");font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -46,7 +47,7 @@ h1:after,h2:after{content:"福";position:absolute;top:41%;margin-left:1.8cqw;dis
 .count b{font-weight:400;margin-left:1cqw}
 #tray{position:absolute;top:20%;left:0;width:100%;height:55%;overflow:visible}
 #tray:disabled{cursor:default}
-canvas{width:100%;height:118%;position:absolute;left:0;bottom:0;display:block;pointer-events:none}
+#tray canvas{width:100%;height:118%;position:absolute;left:0;bottom:0;display:block;pointer-events:none}
 #info{position:absolute;left:3%;width:94%;top:70.7%;height:11.6%;display:grid;place-content:center;gap:1.7cqw;font:7cqw/1.1 Bok,serif;pointer-events:none}
 #info small{display:block;font:3.65cqw/1.5 serif;color:#743f2c}
 #reveal{position:absolute;top:58.8%;left:5%;width:90%;height:22.5%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 3%;animation:arrive .35s ease-out}
@@ -55,8 +56,9 @@ canvas{width:100%;height:118%;position:absolute;left:0;bottom:0;display:block;po
 .stamp{display:inline-grid;place-items:center;color:#b02b1a;border:.5cqw solid;border-radius:13%;min-width:8.6cqw;min-height:8.6cqw;line-height:1;padding:0 .7cqw;transform:rotate(-6deg);font-family:Bok,serif;margin-right:1.6cqw}
 #paper{position:absolute;top:40%;left:7%;width:86%;height:41.4%;display:flex;flex-direction:column;animation:arrive .4s ease-out}
 #rows{display:grid;flex:1;grid-template-rows:repeat(6,1fr)}
-.row{display:grid;grid-template-columns:25% 18% 57%;align-items:center;border-bottom:1px solid #ae856755;font:5.85cqw/1 Bok,serif;text-align:left}
+.row{display:grid;grid-template-columns:22% 15% 19% 44%;align-items:center;border-bottom:1px solid #ae856755;font:5.85cqw/1 Bok,serif;text-align:left}
 .row .stamp{justify-self:center;font-size:5cqw;min-height:6.9cqw;min-width:7cqw}
+.row canvas{display:block;width:100%;max-width:14.2cqw;height:auto;justify-self:center}
 .row span:last-child{font: bold 3.55cqw serif;text-align:right;white-space:nowrap}
 #blessing{padding:2.3cqw 0 0;font:5.75cqw/1.1 Bok,serif;color:#932c1f;word-break:keep-all}
 #save{font-size:8.1cqw}
@@ -103,5 +105,5 @@ dialog button{margin:18px 12px 0;font-size:17px}
 <dialog id="preview" aria-label="운세 카드"><img alt="2027년 나의 여섯 가지 운세"><small>이미지를 길게 눌러 저장할 수도 있어요.</small>
 <a download="복한판-2027.png">이미지 저장</a><button id="close">닫기</button></dialog>
 </main>
-<script src="game.js?v=21"></script>
+<script src="game.js?v=22"></script>
 </body></html>

@@ -54,7 +54,7 @@ const blessings=[
  '뜻밖의 반가운 소식이 찾아오고, 새 길을 함께할 사람을 만나는 해입니다.'
 ];
 const intro=$('#home'),play=$('#play'),end=$('#end'), action=$('#primary'),tray=$('#tray'),reveal=$('#reveal');
-const ctx=$('canvas').getContext('2d');
+const ctx=$('#tray canvas').getContext('2d');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let state='home',historyList=[],poses=[],owner=null,frameId=0;
 const pi=Math.PI,sin=Math.sin,cos=Math.cos;
@@ -96,14 +96,14 @@ function ready(){
  screen('play');state='ready';category();
  hint('윷이나 버튼을 꾹 누르고 있다가 손을 떼세요');
  button('ready','윷 던지기');
- draw([[230,784,-.65],[587,773,.65],[354,1007,.69],[730,985,-.7]].map(([x,y,angle],i)=>({
-  x,y,angle,roll:i===0||i===3?0:pi,tilt:.39,lift:0,size:1.06
+ draw([[349,786,-.54],[608,811,.69],[270,996,-.64],[676,1004,.89]].map(([x,y,angle],i)=>({
+  x,y,angle,roll:restingRoll(i===1||i===2,i),tilt:.55,lift:0,size:.96
  })));
 }
 function commitThrow(faces){
  const n=historyList.length, r=rank(faces);
  const [title,msg]=decks[n][2][r].split('|');
- historyList.push({r,title,msg});
+ historyList.push({r,title,msg,faces:faces.slice()});
  state='reading';tray.disabled=true;
  $('#leave').disabled=false;
  $('#info').hidden=true;
@@ -119,7 +119,12 @@ function finish(){
  const lucky=historyList.filter(p=>p.r>=4).length;
  $('#blessing').textContent=lucky>=4?'여러 갈래의 복이 한데 모이는 해입니다. 기쁜 일을 나눌수록 복이 커집니다.':
  historyList.filter(p=>p.r===0).length>=2?'잊고 지낸 인연과 미뤄 둔 꿈을 다시 만나는 해입니다. 반갑게 맞이해 보세요.':blessings[best];
- $('#rows').innerHTML=historyList.map(({r,title},i)=>'<div class="row"><span>'+decks[i][0]+'</span><span class="stamp">'+names[r]+'</span><span>'+title+'</span></div>').join('');
+ $('#rows').innerHTML=historyList.map(({r,title},i)=>'<div class="row"><span>'+decks[i][0]+'</span><span class="stamp">'+names[r]+'</span><canvas width="360" height="200" role="img"></canvas><span>'+title+'</span></div>').join('');
+ $('#rows').querySelectorAll('canvas').forEach((canvas,i)=>{
+  const faces=historyList[i].faces;
+  canvas.setAttribute('aria-label',faces.map((flat,j)=>flat?(j===0?'빨간 점이 있는 평평한 면':'평평한 면'):'X 표시 면').join(', '));
+  drawFaces(canvas.getContext('2d'),faces,180,100,190);
+ });
 }
 // Each grab takes ownership of the currently visible poses, including mid-flight.
 function grab(input){
@@ -164,12 +169,12 @@ function release(input){
  const faces=[1,2,4,8].map(mask=>!!(seed[0]&mask));
  const source=poses,start=performance.now();
  const targets=source.map((p,i)=>{
-  const flat=faces[i]?pi:0;
+  const flat=restingRoll(faces[i],i);
   return {
-   x:[206,394,582,764][i]+(seed[i+1]/255-.5)*29,
+   x:[206,394,582,764][i]+(seed[i+1]/255-.5)*20,
    y:[752,795,720,782][i]+(seed[i+5]/255-.5)*32,
-   angle:[-.34,.13,.32,-.2][i]+(seed[i+1]/255-.5)*.21,
-   tilt:.41,roll:flat+2*pi*(Math.ceil((p.roll-flat)/(2*pi))+(reduced.matches?0:2+i%2)),
+   angle:[-.29,.12,.20,-.15][i]+(seed[i+1]/255-.5)*.13,
+   tilt:.49,roll:flat+2*pi*(Math.ceil((p.roll-flat)/(2*pi))+(reduced.matches?0:2+i%2)),
    size:.91,lift:0
   };
  });
@@ -232,76 +237,117 @@ $('#leave').onclick=()=>$('#confirm').showModal();
 $('#stay').onclick=()=>$('#confirm').close();
 $('#quit').onclick=()=>{$('#confirm').close();home()};
 $('#again').onclick=home;
-// Cross-section of a half-round stick, viewed slightly from the end.
-function stick(c,roll,tilt,marked){
- const radius=43,length=306,half=length*cos(tilt)/2;
- const point=x=>[radius*x*cos(roll),radius*x*sin(roll)*sin(tilt)];
- const edge=a=>[radius*sin(a+roll),-radius*cos(a+roll)*sin(tilt)];
- const fill=(vertices,color,stroke=color,w=.9)=>{
-  c.beginPath();for(const v of vertices)c.lineTo(...v);c.closePath();
-  c.fillStyle=color;c.fill();c.strokeStyle=stroke;c.lineWidth=w;c.stroke();
+// Project the visible curved surface, sawn face and near end of one split stick.
+const maple=new Image();
+maple.onload=()=>{if(state==='ready'||state==='reading')draw(poses)};
+maple.src='maple.webp';
+const restingRoll=(flat,i)=>flat?pi+[.80,-.82,.82,-.80][i]:[-.045,.04,-.06,.04][i];
+function stick(c,roll,tilt,index,mini=false){
+ const radius=mini?57:51,half=146*cos(tilt),depth=radius*sin(tilt);
+ const a=Math.atan2(sin(roll),cos(roll));
+ const rim=t=>[radius*sin(a+t),-depth*cos(a+t)];
+ const end=tilt>=0?half:-half;
+ const arc=(start,stop)=>Array.from({length:33},(_,k)=>rim(lerp(start,stop,k/32)));
+ const section=arc(-pi/2,pi/2);
+ const outline=(points)=>{
+  c.beginPath();
+  for(const [x,y] of points)c.lineTo(x,y);
+  c.closePath();
  };
- const off=([x,y],d)=>[x,y+d];
- const path=Array.from({length:41},(_,i)=>edge(pi*(i/40-.5)));
- const cap=tilt>0?half:-half;
- const quad=(p,q)=>[off(p,-half),off(q,-half),off(q,half),off(p,half)];
- const pigment=(a)=>{const v=.65+.30*cos(a+.52)+.10*Math.pow(Math.max(0,cos(a+.53)),9);return 'rgb('+[250,172,85].map(x=>Math.round(x*v)).join(',')+')'};
- for(let i=0;i<40;i++){
-  const a=(i/40-.5)*pi;
-  if(cos(roll+a+pi/80)<0)continue;
-  const p=path[i],q=path[i+1];
-  fill(quad(p,q),pigment(roll+a));
-  c.strokeStyle=i%4?'rgba(92,44,14,.22)':'rgba(255,242,176,.44)';c.lineWidth=1.15;c.beginPath();
-  c.moveTo(p[0],p[1]-half*(.85+.15*cos(i)));c.bezierCurveTo(p[0]+sin(i)*6,-32,p[0]+cos(i)*4,59,p[0],p[1]+half*(.86+.13*sin(i)));c.stroke();
-  if(i%3===0){
-   c.beginPath();c.moveTo(p[0]+.4,p[1]-half*.9);
-   c.lineTo(q[0],p[1]-half*.3);c.stroke();
+ const side=points=>outline(points.map(([x,y])=>[x,y-half]).concat(points.slice().reverse().map(([x,y])=>[x,y+half])));
+ function paint(wash,edge='#8e512c',cut=false){
+  c.save();c.clip();
+  c.fillStyle='#ffe5ba';c.fillRect(-65,-210,130,420);
+  if(maple.complete&&maple.naturalWidth){
+   c.save();
+   if(cut){c.translate(0,end);c.rotate(1.08)}
+   c.drawImage(maple,30+index*104,0,182,620,-65,-210,130,420);
+   c.restore();
   }
+  c.fillStyle=wash;c.fillRect(-65,-210,130,420);
+  c.restore();
+  c.lineWidth=mini?7:1.8;c.strokeStyle=edge;c.stroke();
  }
- if(cos(roll)<0){
-  const [p,q]=[path[0],path[40]];
-  const wood=c.createLinearGradient(p[0],0,q[0],0);
-  wood.addColorStop(0,'#daa365');wood.addColorStop(.06,'#ffdfaa');wood.addColorStop(.64,'#f9d098');wood.addColorStop(1,'#e9ae71');
-  fill(quad(p,q),wood,'#a86328',1.8);
-  for(let j=0;j<45;j++){
-   const [x,y]=point((j-22)/22);c.beginPath();
-   c.moveTo(x,y-half*(.68+.32*cos(j)));c.bezierCurveTo(x+3*sin(j),y-40,x+sin(j)*6,y+60,x,y+half*(.78+.22*sin(j)));
-   c.strokeStyle=j%3?'#b867243c':'#fff4dd99';c.lineWidth=1.7;c.stroke();
+ c.save();c.lineJoin='round';c.lineCap='round';
+ const left=Math.max(-pi/2,-pi/2-a),right=Math.min(pi/2,pi/2-a);
+ if(right-left>.0001){
+  side(arc(left,right));
+  const light=c.createLinearGradient(-radius,0,radius,0);
+  light.addColorStop(0,'#672e0ccd');light.addColorStop(.12,'#a74d157e');
+  light.addColorStop(.37,'#e7842966');light.addColorStop(.65,'#f48a233f');
+  light.addColorStop(.84,'#dc721561');light.addColorStop(1,'#70340eca');
+  paint(cos(a)<0?'#8f430eb8':light);
+  c.save();c.clip();
+  for(let i=0;i<44;i++){
+   const x=radius*sin(a+i*2.4+index);
+   c.beginPath();c.moveTo(x,-half+27*(1+sin(i)));
+   c.bezierCurveTo(x+sin(i)*5,-50,x+cos(i)*5,83,x,half-19*(1+cos(i)));
+   c.lineWidth=i%3===0?2.7:1.3;c.strokeStyle=i%2?'#9c461732':'#fff7d978';c.stroke();
   }
-  if(marked){
-   c.fillStyle='#af2b16';c.beginPath();c.ellipse(0,-half*.71,9*Math.abs(cos(roll)),9,0,0,2*pi);c.fill();
+  for(const y of [-76,0,76]){
+   for(const d of [-1,1]){
+    c.beginPath();
+    for(let j=-10;j<=10;j++){
+     const t=j*(mini ? .058 : .046);
+     if(t<left||t>right)continue;
+     const [x,v]=rim(t);
+     c.lineTo(x,v+(y+j*2.07*d+sin(y+j*.3)*1.3)*cos(tilt));
+    }
+    c.strokeStyle='#3d2115';c.lineWidth=mini?17:9.4+sin(y+d);c.stroke();
+   }
   }
+  c.restore();
  }
- if(cos(roll)>0){
-  c.lineCap='round';c.lineWidth=10.5;c.strokeStyle='#482519';
-  for(const y of [-80,0,80])for(const d of [-1,1]){
-   c.beginPath();
-   for(let j=-8;j<=8;j++){
-    const a=j/16;if(cos(roll+a)<0)continue;
-    const p=edge(a);c.lineTo(p[0],p[1]+y+(j*2*d+sin(j*.6+y)*.65)*cos(tilt));
-   }c.stroke();
+ if(cos(a)<0){
+  const p=section[0],q=section[32];
+  side([p,q]);
+  const light=c.createLinearGradient(p[0],0,q[0],0);
+  light.addColorStop(0,'#b466254d');light.addColorStop(.07,'#fff9ed55');
+  light.addColorStop(.8,'#fff6e12e');light.addColorStop(1,'#b75f243c');
+  paint(light,mini?'#864720':'#b16b35');
+  c.save();c.clip();
+  c.beginPath();c.moveTo(p[0]-2,p[1]-half);c.lineTo(p[0]-2,p[1]+half);
+  c.strokeStyle='#fff9ebc9';c.lineWidth=3;c.stroke();
+  if(index===0){
+   const dot=mini?21:11;
+   c.fillStyle='#b31c0e';c.beginPath();c.ellipse(0,-half*.63,dot*Math.abs(cos(a)),dot,0,0,2*pi);c.fill();
   }
+  c.restore();
  }
- const endwood=c.createLinearGradient(-radius,cap,radius,cap);
- endwood.addColorStop(0,'#864325');endwood.addColorStop(.66,'#b67036');endwood.addColorStop(1,'#7b3b1e');
- fill(path.map(p=>off(p,cap)),endwood,'#79461f',1.7);
- for(let j=1;j<5;j++){
-  c.beginPath();for(const p of path)c.lineTo(p[0]*j/5,cap+p[1]*j/5);
-  c.lineWidth=1;c.strokeStyle='#7747226b';c.stroke();
+ outline(section.map(([x,y])=>[x,y+end]));
+ const cap=c.createLinearGradient(-radius,0,radius,0);
+ cap.addColorStop(0,'#4d2009d9');cap.addColorStop(.5,'#89451ccb');cap.addColorStop(1,'#502109ce');
+ paint(cap,'#67351b',true);
+ c.save();c.clip();
+ for(let n=1;n<=7;n++){
+  c.beginPath();
+  for(const [x,y] of section)c.lineTo(x*n/8+3*sin(n),end+y*n/8+cos(x*.1)*.8);
+  c.lineWidth=1.6;c.strokeStyle=n%2?'#f5bc704d':'#59260870';c.stroke();
  }
+ c.restore();c.restore();
+}
+// Both summary formats use the original left-to-right roll, never a re-created rank.
+function drawFaces(c,faces,x,y,height){
+ c.save();c.translate(x,y);c.scale(height/320,height/320);
+ faces.forEach((flat,i)=>{
+  c.save();c.translate((i-1.5)*147,0);
+  stick(c,flat?pi+.16:.02,.29,i,true);
+  c.restore();
+ });
+ c.restore();
 }
 function draw(next){
  poses=next;
  ctx.clearRect(0,0,960,1246);
  for(const p of poses){
   ctx.save();
-  ctx.translate(p.x-13-p.lift*.09,p.y+16);ctx.rotate(p.angle);
+  ctx.translate(p.x-24-p.lift*.09,p.y+21);ctx.rotate(p.angle);
   const shade=ctx.createRadialGradient(0,0,0,0,0,1);
-  const strength=.37/(1+p.lift/140);
+  const strength=.49/(1+p.lift/140);
   shade.addColorStop(0,'rgba(59,32,15,'+strength+')');
-  shade.addColorStop(.54,'rgba(68,40,20,'+strength*.78+')');
+  shade.addColorStop(.52,'rgba(68,40,20,'+strength*.78+')');
   shade.addColorStop(1,'rgba(84,54,35,0)');
-  ctx.scale(p.size*(69+p.lift*.09),p.size*204);
+  ctx.scale(p.size*(96+p.lift*.09),p.size*204);
   ctx.fillStyle=shade;ctx.fillRect(-1,-1,2,2);ctx.restore();
  }
  const order=[0,1,2,3].sort((a,b)=>(poses[a].lift-poses[b].lift)||(poses[a].y-poses[b].y));
@@ -310,7 +356,7 @@ function draw(next){
   ctx.save();
   const edge=161*scale;
   ctx.translate(Math.max(edge,Math.min(960-edge,p.x)),p.y-p.lift);ctx.scale(scale,scale);ctx.rotate(p.angle);
-  stick(ctx,p.roll,p.tilt,i===0);
+  stick(ctx,p.roll,p.tilt,i);
   ctx.restore();
  }
 }
@@ -321,12 +367,14 @@ $('#save').onclick=async()=>{
  c.drawImage(bg,0,0,1080,1600);
 
  c.textAlign='center';
- function ink(str,x,y,size,color='#302018'){c.fillStyle=color;c.font=size+'px Bok,serif';c.fillText(str,x,y,900)}
+ function ink(str,x,y,size,color='#302018',maxWidth=900){c.fillStyle=color;c.font=size+'px Bok,serif';c.fillText(str,x,y,maxWidth)}
  ink('2027 새해 윷점',546,205,52,'#7d291c');
  c.lineWidth=4;c.strokeStyle='#28190e';ink('복 한 판',540,308,127);c.strokeText('복 한 판',540,308);
- historyList.forEach(({r,title},i)=>{
+ historyList.forEach(({r,title,faces},i)=>{
   const y=724+i*95;
-  ink(decks[i][0],212,y,68);ink(names[r],452,y,70,'#a92f20');ink(title,755,y,56);
+  ink(decks[i][0],186,y,66);ink(names[r],349,y,68,'#a92f20');
+  drawFaces(c,faces,496,y-18,68);
+  ink(title,788,y,55,'#302018',382);
   c.fillStyle='#bba385';c.fillRect(100,y+29,880,1);
  });
  const [first,...rest]=$('#blessing').textContent.replace(/(, |다\. )/,'$1|').split('|');
